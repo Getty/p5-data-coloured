@@ -1,0 +1,34 @@
+---
+claimed_at: 2026-10-21T07:36:16Z
+claimed_by: data-coloured-worker
+class: standard
+completed: 2026-10-21T07:33:30Z
+created: 2026-10-21T02:44:44Z
+id: 9
+priority: low
+started: 2026-10-21T06:42:09Z
+status: done
+tags:
+- docs
+- pod
+title: 'POD: fehlende func-Eintraege fuer die exportierten Funktionen'
+updated: 2026-10-21T07:36:16Z
+---
+
+lib/Data/Coloured.pm und lib/DDC.pm dokumentieren die vier exportierten Funktionen coloured, poloured, pc und c nicht mit func-Eintraegen. Der Core-Skill verlangt, dass exportierte Funktionen im POD beider Module dokumentiert sind, das Geschwister-Dist p5-mcp-run nutzt diese Eintraege durchgaengig. Gefunden vom Release-Audit zu Karte 1.
+
+POD only
+
+2026-10-21 06:48 Reihenfolge im gebauten POD belegt
+
+vier func Eintraege (coloured poloured pc c)
+
+2026-10-21 06:48 POD-only change - die vier exportierten Funktionen coloured, poloured, pc und c haben jetzt je einen func-Eintrag in lib/Data/Coloured.pm und lib/DDC.pm. Die Eintraege stehen zwischen dem DESCRIPTION- und dem SUPPORT-Block, damit im gebauten POD die head1-Abschnitte vor den vier head2-Abschnitten der Funktionen stehen. Am gebauten Tarball belegt - NAME, VERSION, SYNOPSIS, DESCRIPTION, dann head2 coloured, poloured, pc, c, dann SUPPORT. prove -lr t - 350 Tests PASS. dzil test - 353 Tests PASS, inklusive pod-syntax. WIP-Commit 9adf52e. Kein Changes-Eintrag, die Karte ist eine Dokumentationskarte ohne Wirkung auf den Aufrufer.
+
+2026-10-21 06:48 Nebenbefund, nicht angefasst - das gebaute POD von DDC hat keine SYNOPSIS-Sektion, Data::Coloured hat eine. DDC hat bisher nur DESCRIPTION und SUPPORT. Ob das eine eigene Karte braucht, entscheidet der Maintainer.
+
+2026-10-21 06:48 Fertig. Nur POD geaendert - in lib/Data/Coloured.pm und lib/DDC.pm je ein func-Eintrag fuer coloured, poloured, pc und c, im Quelltext zwischen dem DESCRIPTION- und dem SUPPORT-Block. Im gebauten Tarball stehen damit alle head1-Abschnitte vor den vier head2-Abschnitten der Funktionen. prove -lr t - 350 Tests PASS, dzil test - 353 Tests PASS. WIP-Commit 9adf52e auf Branch karten-6-9-11. Kein Changes-Eintrag, keine Aenderung an t/, bin/ddc, dist.ini.
+
+2026-10-21 07:33 Abgeschlossen mit Commit 441bee7: Data::Coloured und DDC dokumentieren die vier exportierten Funktionen coloured, poloured, pc und c mit je einem func-Abschnitt, das Bundle macht daraus eigene Abschnitte im erzeugten POD. Changes-Eintrag ergaenzt. prove -lr t/ (350 Tests) und dzil test (353 Tests) gruen.
+
+Orchestrierung abgeschlossen. Finalisiert als Commit 441bee7 auf Branch karten-6-9-11. Der gebaute POD fuehrt die vier Funktionen als head2-Eintraege in beiden Modulen. Der Nebenbefund ohne SYNOPSIS-Sektion im POD von DDC bleibt als Notiz auf dieser Karte und braucht keine neue Karte.
