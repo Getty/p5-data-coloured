@@ -1,0 +1,42 @@
+---
+claimed_at: 2026-10-21T07:35:55Z
+claimed_by: board-drain
+class: standard
+completed: 2026-10-21T03:48:24Z
+created: 2026-10-20T22:07:20Z
+id: 5
+priority: low
+started: 2026-10-21T01:54:04Z
+status: done
+tags:
+- docs
+- cli
+title: 'bin/ddc: POD zeigt auf fremdes Repo, Skript haerten'
+updated: 2026-10-21T07:35:55Z
+---
+
+Das POD von bin/ddc verweist auf https://github.com/Getty/p5-anyevent-itm (Copy-Paste-Fehler aus einem anderen Repo). Ausserdem: fehlende Arg-Pruefung, kein Hinweis auf -h/--help. Zusaetzlich fehlt in beiden Modulen our $VERSION.
+
+2026-10-21 03:43 POD of bin/ddc pointed at p5-anyevent-itm, both URLs now point at p5-data-coloured. The SUPPORT sections of lib/DDC.pm and lib/Data/Coloured.pm already name the own repo (http:// variant), left untouched - the duplicate SUPPORT sections there are backlog card 7.
+
+2026-10-21 03:43 Exit code matrix: 0 success, 1 data not readable (missing file, closed stdin), 2 unknown option. --help/-h prints the usage on STDOUT and exits 0, accepted in any position (ddc file -h works), an unknown option is always an error. All error messages go to STDERR, no Perl backtrace, no raw Perl error. Argument parsing is hand written, no new dependency, cpanfile untouched. Reading behaviour unchanged: line by line, print "\n" if eof, output byte identical to the old script for the same input.
+
+2026-10-21 03:43 Detail on the closed stdin: a shell 'ddc <&-' does not hand Perl a closed STDIN - Perl opens the program on the free descriptor 0, so STDIN is open but reads the script itself. The script detects that case by comparing the stat of STDIN with the stat of the script, and reports 'standard input is not readable' with exit 1. A Perl level close(STDIN) is caught by the missing file descriptor.
+
+2026-10-21 03:43 our VERSION = 0.004 added to lib/Data/Coloured.pm, lib/DDC.pm and bin/ddc. dzil build now writes Data-Coloured-0.004.tar.gz without the 'no version found in environment or file; falling back to Git::NextVersion' warning - verified against a build of the previous HEAD, which still emitted it and took the version from the release tag.
+
+2026-10-21 03:43 New test t/03-cli.t pins the usage on STDOUT, the error messages on STDERR, the exit codes and the absence of a Perl backtrace. prove -lr t/ green (342 tests), dzil test green (345 tests, the release candidate test is skipped by design). Build artefacts removed.
+
+Done: bin/ddc points its SUPPORT section at p5-data-coloured, knows --help/-h (usage on STDOUT, exit 0), reports unknown options, missing files and a closed standard input on STDERR (exit 2, 1 and 1) and documents the exit codes; our VERSION 0.004 added to lib/Data/Coloured.pm, lib/DDC.pm and bin/ddc, dzil build now builds 0.004 without the version fallback warning; new t/03-cli.t pins the command line behaviour. prove -lr t/ and dzil test green. Not committed - tree is staged and commit ready.
+
+2026-10-21 03:48 Committed as ce898408020778624bcad0da5669721e5cc32172 on branch feature/board-drain, local only, no push, no tag, no release.
+
+2026-10-21 03:48 Release manager measured the exit code matrix independently, stdout and stderr captured separately. ddc --help: exit 0, usage on stdout, stderr empty. ddc -h: exit 0, usage on stdout, stderr empty. ddc FILE -h: exit 0, usage on stdout, stderr empty. ddc --bogus: exit 2, stdout empty, stderr reports the unknown option plus a hint. ddc /nonexistent: exit 1, stdout empty, stderr reports No such file or directory. ddc with closed stdin: exit 1, stdout empty, stderr reports standard input is not readable. printf test | ddc: exit 0, coloured dump on stdout, stderr empty. ddc FILE: exit 0, coloured dump on stdout, stderr empty. Every error message goes to stderr, never to stdout, and no Perl backtrace appears.
+
+2026-10-21 03:48 Output byte identical to the previous script: compared stdout bytewise for ascii text, binary with NUL and 0xff bytes, a file without trailing newline, an empty file, standard input and several file arguments - all identical, exit codes equal. No new dependency: the staged diff of the cpanfile was empty before the commit, the argument parser is hand written. Autoflush and the reading loop are unchanged.
+
+2026-10-21 03:48 Version proof: dzil build produced Data-Coloured-0.004.tar.gz without the fallback warning, and the built lib/Data/Coloured.pm, lib/DDC.pm and bin/ddc all carry our $VERSION = 0.004. Counterfactual: a copy of the previous HEAD state without those lines still emitted the warning and fell back to the tag. Build artefacts removed afterwards. Tests: prove -lr t/ green, 342 tests, exit 0. dzil test green, 345 tests, exit 0, t/03-cli.t runs in both, the release candidate test is skipped by design. Changes: two new bullets under the unreleased section for the command line behaviour and the SUPPORT section, wrapped at 78 columns, appended after the existing bullets.
+
+2026-10-21 03:48 Observation for the release audit, not touched here: the built tarball contains the tracked .claude/ tree and the .github/ workflow, and the duplicate SUPPORT sections in the modules are backlog card 7.
+
+Blocker geloest: die doppelten SUPPORT-Sektionen sind mit Karte 7 (Commit af45a41) entfernt, das Bundle erzeugt die Sektion jetzt allein.
