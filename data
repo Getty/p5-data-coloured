@@ -1,0 +1,32 @@
+---
+claimed_at: 2026-10-21T02:43:30Z
+claimed_by: board-drain
+class: standard
+completed: 2026-10-21T02:43:30Z
+created: 2026-10-20T22:07:01Z
+id: 1
+priority: high
+started: 2026-10-21T01:54:01Z
+status: done
+tags:
+- bug
+- core
+title: 'Unicode: mehrbyte-UTF-8 korrekt darstellen'
+updated: 2026-10-21T02:43:30Z
+---
+
+Offener GitHub-Issue #1 (2014): split(//) zerlegt nach Zeichen statt Bytes, dadurch wird ein mehrbyte-UTF-8-Zeichen als Wide-Char im Hex-Zweig zu <e4> statt <c3a4> und der Printable-Test /[ -~]/ trifft Wide-Chars nie. Fix muss die Einheit (Byte oder Zeichen) in beiden Zweigen konsistent halten und das ASCII-Verhalten unveraendert lassen. Regressionstest hinterlassen.
+
+2026-10-21 02:24 Ursache: split(//) zerlegt einen geflaggten String nach Zeichen, aber unpack(H*,$char) liefert bei Wide-Chars nur das Low-Byte des Codepoints - gemessen wurde a + U+00E4 + U+20AC zu a<e4><ac>. Der Printable-Test /[ -~]/ trifft Wide-Chars nie, die Einheit war also nur im Hex-Zweig falsch.
+
+2026-10-21 02:25 Entscheidung zur Einheit: Zeichen, wenn der Originalstring das UTF-8-Flag traegt, sonst Byte. Das Flag wird am Originalstring geprueft, ein extrahiertes Zeichen verliert es. Der Hex-Zweig wandelt das Zeichen per utf8::upgrade + utf8::encode in seine UTF-8-Bytes, ohne Flag bleibt der Byte-Strom, 0xff rendert weiter <ff>. Beide Zweige benutzen so dieselbe Einheit.
+
+2026-10-21 02:25 Umgesetzt in lib/Data/Coloured.pm: Flag-Pruefung am Originalstring, Hex-Zweig ueber das private _utf8_hex(), POD im Abschnitt Binary characters ergaenzt. Neue Testdatei t/render.t pinnt alle Bytes 0-127 (Text und ANSI-Farbe 91/93/96), TAB fuer Code 9, <ff> fuer ungeflaggtes 0xff, <c3a4> und <e282ac> fuer geflaggte Zeichen, eine gemischte Eingabe, ASCII mit Flag gleich wie ohne Flag und eine ASCII-only-Rueckgabe. Roter Lauf gegen den unveraenderten lib-Stand: 3 von 269 Assertions rot (261, 263, 265 - genau die drei Unicode-Assertions), alle anderen gruen. Gruner Lauf: prove -lr t/ -> Files=2, Tests=271, PASS; dzil test -> Files=4, Tests=274, PASS.
+
+2026-10-21 02:25 Hinweis an das Release: der Bundle sammelt per Git::GatherDir mit include_untracked 0, eine neue untracked Testdatei ist damit nicht Teil des Builds und laeuft in dzil test nicht mit. t/render.t ist deshalb gestaged (git add), kein Commit von mir.
+
+2026-10-21 02:26 Drift, nicht Teil dieser Karte und nicht gefixt: coloured berechnet my $data = join(,@_), zerlegt aber split(//,$_[0]) - bei mehreren Argumenten wird also nur das erste gerendert. Bitte als Backlog-Karte anlegen.
+
+Fertig: mehrbyte-UTF-8-Zeichen werden jetzt aus ihren UTF-8-Bytes gerendert (ae -> <c3a4>, Euro -> <e282ac>), ASCII 0-127 unveraendert, ungeflaggte Bytes bleiben Byte-Strom (0xff -> <ff>). Geaendert: lib/Data/Coloured.pm (Flag-Pruefung am Originalstring, Hex-Zweig per utf8::upgrade + utf8::encode, POD ergaenzt), neu t/render.t (ASCII-Pinning mit Farben 91/93/96, Unicode, Byte-Regression), Changes-Bullet unter {{$NEXT}}. Verifiziert: roter Lauf gegen den unveraenderten lib-Stand (3 von 269 Assertions rot), gruener Lauf prove -lr t/ (Tests=271, PASS) und dzil test (Tests=274, PASS). Kein Commit, Baum ist commit-ready; t/render.t ist gestaged, weil der Bundle nur getrackte Dateien sammelt.
+
+2026-10-21 Release-Manager: Committed as b49351581b020c42416943419d815966c8b4405d "Render multi-byte UTF-8 characters from their UTF-8 bytes". Drei Dateien im Commit: lib/Data/Coloured.pm (Flag-Pruefung am Originalstring, Hex-Zweig per utf8::upgrade + utf8::encode ueber _utf8_hex, POD im Abschnitt Binary characters ergaenzt), t/render.t (neu, im Index gestaged damit der Bundle sie sammelt), Changes (Bullet unter {{$NEXT}}, Reihenfolge unveraendert, Unicode-Bullet steht als neueste Aenderung oben). Der Hex-Zweig rendert ein Zeichen eines geflaggten Strings aus seinen UTF-8-Bytes, ein String ohne Flag bleibt Byte-Strom, ASCII 0-127 bleibt unveraendert; die unpack-Warnungen "Character in H format wrapped in unpack" fallen dabei weg. Verifikation am committeten Baum: prove -lr t/ -> Files=2, Tests=271, PASS; dzil test -> Files=4, Tests=274, PASS; dzil build sauber, t/render.t ist im Tarball Data-Coloured-0.004.tar.gz enthalten, META.json meldet version 0.004. Offen und nicht Teil dieser Karte: Term::ANSIColor fehlt auf runtime im cpanfile (META.json runtime prereqs: None) -> Karte 3; our $VERSION fehlt in beiden Modulen, Version kommt aus Git::NextVersion -> Karte 5.
