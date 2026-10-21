@@ -1,0 +1,26 @@
+---
+claimed_at: 2026-10-21T03:27:14Z
+claimed_by: board-drain
+class: standard
+completed: 2026-10-21T03:27:14Z
+created: 2026-10-21T03:06:03Z
+id: 10
+priority: high
+started: 2026-10-21T03:08:56Z
+status: done
+tags:
+- bug
+- export
+title: DDC re-exportiert coloured und poloured nicht
+updated: 2026-10-21T03:27:19Z
+---
+
+use DDC; liefert coloured und poloured nicht. lib/DDC.pm importiert nur pc und c aus Data::Coloured, deklariert aber vier Namen in @EXPORT. Der Aufruf stirbt mit Undefined subroutine &DDC::coloured called. Das README-Beispiel use DDC; my $text = coloured($data); crasht damit. Gefunden beim Ausarbeiten von Karte 4 (Verhaltenstests), dort als TODO-Block in t/02-export.t festgehalten. Fix: eine Zeile in lib/DDC.pm (use Data::Coloured qw( pc c coloured poloured );). Gehoert in einen eigenen Commit mit eigenem Changes-Eintrag.
+
+Fix in lib/DDC.pm: use Data::Coloured qw( pc c coloured poloured ); - DDC importiert jetzt alle vier Funktionen und re-exportiert sie unveraendert (gleiche Coderefs wie Data::Coloured, per Test belegt). POD in DDC ergaenzt. t/02-export.t: TODO-Block durch normale Assertions ersetzt, Falschaussage im Kommentar korrigiert (Exporter installiert KEINEN Stub - der Aufruf stirbt mit 'Undefined subroutine &DDC::coloured called'), vier neue same-Assertions (DDC re-exportiert die Originalfunktionen, keine eigenen). Data::Coloured unberuehrt. Rot/Gruen-Beweis: mit zurueckgesetzter Importzeile 6 Fehlschlaege (16-19, 24-25), Exit 6; mit Fix 31/31 ok. prove -lr t/: 308 Tests, PASS, Exit 0. dzil test: 311 Tests, PASS, Exit 0. prove -lv t/02-export.t: 31/31 ok, kein 'not ok # TODO'. Manuell: perl -Ilib -e 'use DDC; print coloured("abc"), "\n";' laeuft, Exit 0. Build-Artefakte (Data-Coloured-0.004/, .tar.gz, .build/) entfernt. Kein Commit, kein Push, kein Tag, kein Release.
+
+DDC re-exportiert jetzt alle vier Funktionen: lib/DDC.pm importiert coloured und poloured mit, der TODO-Block in t/02-export.t ist durch echte Assertions (inkl. Coderef-Identitaet) ersetzt. prove -lr t/ und dzil test gruen, Exit 0. Fix in einem eigenen Commit mit eigenem Changes-Eintrag noch ausstehend (Release-Manager).
+
+Drift (nicht Teil dieser Karte, nur gemeldet): der gebaute POD enthaelt in lib/DDC.pm und lib/Data/Coloured.pm je zwei '=head1 SUPPORT' - das handgeschriebene SUPPORT im Quelltext plus das vom [Author::GETTY]-Bundle erzeugte. Das handgeschriebene SUPPORT sollte weg (das Bundle erzeugt es). Betrifft beide Module gleichermassen und ist vor dem Release zu klaeren.
+
+2026-10-21 03:27 Commit 99871767f1807b67af020bef5e4930d49beecd25 auf Branch feature/board-drain: 'Export coloured and poloured from DDC'. Enthaelt lib/DDC.pm (Import von coloured und poloured, POD-Absatz zum Alias-Modul), t/02-export.t (TODO-Block durch echte Assertions ersetzt, vier neue same-Assertions auf Coderef-Identitaet) und den Changes-Eintrag unter {{$NEXT}}. Testresultate am Commit: prove -lr t/ = 3 Files, 308 Tests, PASS, Exit 0. dzil test = 5 Files, 311 Tests, PASS, Exit 0 (1 skipped: changes_has_content.t, Release-Test). prove -lv t/02-export.t = 31/31 ok, kein 'not ok # TODO'. Rot/Gruen selbst nachgeprueft: mit zurueckgesetzter Importzeile in einer Scratch-Kopie 6 Fehlschlaege (16-19, 24-25), mit Fix alle gruen. grep ueber t/, lib/, bin/ findet kein TODO mehr. Build-Artefakte (.build/) entfernt, Arbeitsbaum sauber. Kein Push, kein Tag, kein Release, kein CPAN-Upload.
