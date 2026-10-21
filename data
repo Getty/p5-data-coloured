@@ -1,0 +1,28 @@
+---
+claimed_at: 2026-10-21T03:07:55Z
+claimed_by: board-drain
+class: standard
+completed: 2026-10-21T03:07:55Z
+created: 2026-10-20T22:07:19Z
+id: 4
+priority: medium
+started: 2026-10-21T01:54:03Z
+status: done
+tags:
+- test
+- core
+title: 'Verhaltenstests: die drei Farbklassen und die Export-Stufen pinnen'
+updated: 2026-10-21T03:07:55Z
+---
+
+t/load.t laedt nur die Module und pinnt kein Verhalten. Es fehlen Tests fuer: die drei Klassen (control in [], print als-is, binary in <>), die Farben, die Delimiter, die TAB-Benennung von Control-Code 9, die Export-Stufen (@EXPORT: coloured/poloured; @EXPORT_OK: pc/c) und die DDC-Re-Exporte.
+
+Verhaltensvertrag getestet: t/load.t -> t/00-load.t, t/render.t -> t/01-render.t umbenannt, t/02-export.t neu (die beiden Export-Stufen, verhaltenswirksam geprueft: Import in Wegwerf-Packages, geprueft wird ob die Funktionen dort ankommen und ob sie funktionieren, nicht nur die @EXPORT-Arrays). In t/01-render.t zusaetzlich die Delimiter gepinnt: die Werte von @control_delimiter und @binary_delimiter und dass sie zur Aufrufzeit gelesen werden (Mutationstest: hartkodierte Delimiter fallen durch). prove -lr t/ und dzil test gruen (309 Tests).
+
+BUG gefunden (lib/ unangetastet, wie auf der Karte verlangt): use DDC; exportiert nicht alle vier Funktionen. lib/DDC.pm macht 'use Data::Coloured qw( pc c );' und setzt @EXPORT auf qw( pc c coloured poloured ), aber coloured und poloured werden dadurch nie in DDC angelegt. Exporter legt fuer die beiden Namen leere Stubs an, die ein Aufrufer bekommt: 'use DDC; coloured($x)' stirbt mit 'Undefined subroutine &DDC::coloured called'. Es sind nur pc und c nutzbar. README.md, die POD des Core-Skills und @EXPORT sagen alle vier, der Vertrag ist also der Code, nicht umgekehrt. Fix: eine Zeile in lib/DDC.pm -> 'use Data::Coloured qw( pc c coloured poloured );' (Exporter importiert auch @EXPORT-Mitglieder auf Anfrage, verifiziert). In t/02-export.t steht der Vertrag in einem TODO-Block: die Tests schlagen fehl, solange der Bug da ist, und sobald die Fix-Zeile eingecheckt ist, meldet Test::More den TODO als unerwarteten Erfolg und die Datei schlaegt fehl - der TODO-Marker muss dann weg. Verhaltenstest der Karten Vorgabe entspricht also nicht dem Ist-Zustand des Codes, sondern dem dokumentierten Vertrag.
+
+Hinweis fuer den Release-Manager: das Author-GETTY-Bundle sammelt mit Git-GatherDir, nur git-getrackte Dateien landen im Build. Die neue Datei t/02-export.t habe ich deshalb gestaged, sonst laeuft sie unter dzil test nicht mit. Zusaetzlich: die Aenderung ist rein testseitig, das Verhaeltnis zum Aufrufer aendert sich nicht, also gehoert kein Changes-Eintrag zu diesem Commit. Der DDC-Bug aus der vorigen Notiz braucht dagegen einen Changes-Eintrag (use DDC liefert jetzt auch coloured und poloured) und eine eigene Karte.
+
+Fertig: Verhaltensvertrag gepinnt. t/load.t -> t/00-load.t und t/render.t -> t/01-render.t umbenannt (Hausstruktur mit NN-Praefix), t/02-export.t neu fuer die beiden Export-Stufen. Der Import wird verhaltenswirksam geprueft: der Import laeuft in Wegwerf-Packages, geprueft wird, welche Funktionen dort ankommen, ob sie funktionieren und ob die nicht verlangten fehlen - nicht nur die @EXPORT-Arrays. DDC re-exportiert alle vier (TODO-Block, siehe Bug-Notiz), die Aliase c und pc verhalten sich wie coloured und poloured. Die Delimiter sind in t/01-render.t explizit gepinnt, inklusive dass sie zur Aufrufzeit gelesen werden. Verifiziert: prove -lr t/ gruen (306 Tests), dzil test gruen (309 Tests, 5 Dateien). Mutationstests bestaetigen die Tragfaehigkeit: exportierte Stufen flachgezogen, DDC repariert, Delimiter hartkodiert - jeweils faellt der Test. Kein Verhalten geaendert, lib/ unangetastet. Gefundener echter Bug (nicht gefixt, als Notiz auf der Karte): use DDC exportiert coloured und poloured nicht, Aufrufer bekommen leere Stubs und der Aufruf stirbt.
+
+2026-10-21 03:07 Commit bce04f15a85fed59d9c8ee21428dab9d38674e58 'Pin the export tiers, the aliases and the delimiters in tests'. Gestaged und committed: t/load.t -> t/00-load.t (R100), t/render.t -> t/01-render.t (R081), t/02-export.t neu (133 Zeilen). Verifiziert: prove -lr t/ gruen, 3 Dateien, 306 Tests, Exit 0; dzil test gruen, 5 Dateien, 309 Tests, Exit 0, t/02-export.t ist im Build enthalten. Der TODO-Block schlaegt als TODO fehl und haelt die Datei gruen (prove -lv: not ok 22-25 # TODO, Exit 0). Kein Changes-Eintrag: rein testseitig, lib/ unangetastet. Offen und bewusst nicht Teil dieses Commits: use DDC exportiert coloured und poloured nicht (lib/DDC.pm importiert nur pc und c, Exporter legt leere Stubs an, der Aufruf stirbt) - braucht eine eigene Karte, eine eigene Changes-Zeile und einen eigenen Commit.
