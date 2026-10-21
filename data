@@ -1,0 +1,36 @@
+---
+claimed_at: 2026-10-21T07:37:16Z
+claimed_by: board-drain
+class: standard
+completed: 2026-10-21T02:12:35Z
+created: 2026-10-20T22:07:03Z
+id: 2
+priority: high
+started: 2026-10-21T01:54:02Z
+status: done
+tags:
+- build
+- release
+title: Dist auf aktuelle Hausstruktur bringen (LICENSE, Changes, README, CI)
+updated: 2026-10-21T07:37:16Z
+---
+
+dzil test bricht ab: [@Author::GETTY] verlangt eine eingecheckte LICENSE (dzil genlicense + git add). Zusaetzlich fehlen Changes (CPAN-Stand 0.003, naechste Version 0.004), README.md und eine GitHub-Actions-CI statt der alten .travis.yml. dist.ini auf aktuelle Header-Form bringen (author mit getty@cpan.org, copyright_holder mit L<https://raudssus.de/>).
+
+Bestandsaufnahme abgeschlossen: p5-file-sops und p5-crypt-age haben KEINE .github/workflows; p5-beepack nutzt SimpiCI+Provider (Einzelfall), die juengsten Dists (p5-text-nunjucks 2026-09-22, p5-airlock 2026-10-04, p5-www-keycloak 2026-10-02) nutzen die Composite-Action aus dem Skill-Template. Skill getty-perl-distribution (Stand 2026-10-15) sagt fuer reine-Perl-Dists explizit: Fallback-Template as-is. Entscheidung: Template verbatim (Matrix 5.36/5.38/5.40).
+
+Arbeit abgeschlossen, Baum ist commit-ready (nichts committet). Dateien: dist.ini (Header: author getty@cpan.org, copyright_holder mit torsten@raudssus.de und Homepage-Link, copyright_year 2026, Author-Bundle unveraendert); LICENSE (mit dzil genlicense erzeugt und in den Index aufgenommen); Changes (CPAN-Format, NEXT-Marker, nur aktuelle Arbeit, keine Rekonstruktion 0.001-0.003); README.md (Synopsis, Description, Beispiel je Funktion coloured/poloured/pc/c, Installation, Author, License); github workflows ci.yml (Fallback-Template verbatim, Composite-Action dzil-test, Perl 5.36/5.38/5.40); travis-Konfiguration geloescht. Verifikation: prove -lr t/ -> All tests successful (1 file, 2 tests); dzil test -> All tests successful (3 files, 5 tests, 1 skipped: release-only test), Exit 0; dzil build -> Data-Coloured-0.004; release-test changes_has_content.t im gebauten Dist mit RELEASE_TESTING=1 -> 2/2 ok. Versions-Fallback 0.003->0.004 via Git::NextVersion erwartet (our VERSION fehlt noch, eigene Karte).
+
+Fertig: Dist auf aktuelle Hausstruktur gebracht, Baum ist commit-ready (nichts committet, kein Push, kein Tag, kein Release). Dateien: dist.ini (author mit getty@cpan.org, copyright_holder mit torsten@raudssus.de plus Homepage-Link, copyright_year 2026, Author-Bundle unveraendert); LICENSE (mit dzil genlicense erzeugt und in den Index aufgenommen, Notizzeile nennt 2026 und den Copyright-Holder); Changes (CPAN-Format, NEXT-Marker, nur die aktuelle Arbeit, keine Rekonstruktion der Releases 0.001 bis 0.003); README.md (Synopsis, Description, je ein Beispiel fuer coloured, poloured, pc und c, Installation, Author, License); .github/workflows/ci.yml (Fallback-Template verbatim: Composite-Action dzil-test, Perl-Matrix 5.36/5.38/5.40); .travis.yml geloescht. Verifikation: prove -lr t/ -> All tests successful (1 Datei, 2 Tests); dzil test -> All tests successful (3 Dateien, 5 Tests, 1 skipped als reiner Release-Test), Exit 0; dzil build -> Data-Coloured-0.004; Release-Test changes_has_content.t im gebauten Dist mit RELEASE_TESTING=1 -> 2 von 2 ok. Versions-Fallback 0.003 auf 0.004 via Git::NextVersion ist erwartet: our VERSION in den Modulen fehlt noch (eigene Karte). Vorschlag Commit-Subject: Bring the distribution to the current house structure. Changes-Bullets unter dem NEXT-Marker: The distribution builds and tests with the current toolchain: dzil build and dzil test work, and the license ships as a committed LICENSE file. / README.md documents the module and its four functions. / Continuous integration runs on GitHub Actions.
+
+Commit c13378f geschnitten: Hausstruktur (dist.ini, LICENSE, Changes, README.md, GitHub-Actions-CI, .travis.yml entfernt).
+
+2026-10-21 02:12 Verifikation: prove -lr t/ -> All tests successful (1 Datei, 2 Tests), Exit 0; dzil test -> All tests successful (3 Dateien, 5 Tests, 1 skipped als reiner Release-Test), Exit 0; dzil build -> Data-Coloured-0.004 ohne Warnungen.
+
+2026-10-21 02:12 Offen, kein Blocker dieser Karte: Term::ANSIColor fehlt als Laufzeitabhaengigkeit in der cpanfile, das ist Karte 3.
+
+2026-10-21 02:12 Offen, kein Blocker dieser Karte: our VERSION in lib/Data/Coloured.pm und lib/DDC.pm fehlt, das ist Karte 5. dzil build nutzt bis dahin den Git::NextVersion-Fallback 0.003 -> 0.004.
+
+2026-10-21 02:12 Kein Push, kein Tag, kein Upload nach CPAN, kein Release-Lauf ausgefuehrt.
+
+Blocker geloest: der Release-Manager hat die Arbeit committet, unter anderem ce89840 fuer das Skript und die Version 0.004. Der Hausstandard steht.
