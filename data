@@ -1,0 +1,26 @@
+---
+claimed_at: 2026-10-21T07:36:42Z
+claimed_by: p5-data-coloured
+class: standard
+completed: 2026-10-21T07:34:18Z
+created: 2026-10-21T06:27:52Z
+id: 11
+priority: low
+started: 2026-10-21T07:10:25Z
+status: done
+tags:
+- skill
+- docs
+title: 'Core-Skill: der Unicode-Abschnitt beschreibt einen behobenen Defekt'
+updated: 2026-10-21T07:36:42Z
+---
+
+Der Abschnitt "The Unicode trap" in .claude/skills/data-coloured-core/SKILL.md beschreibt den Mehrbyte-Fehler noch als offene, bekannte Defekt (GitHub-Issue #1, "open since 2014"). Der Fix ist aber seit Commit b493515 im Baum (Render multi-byte UTF-8 characters from their UTF-8 bytes) und die Tests in t/01-render.t pinnen <c3a4> und <e282ac>. Der Core-Skill ist die Wissensbasis der Agenten: er muss den heutigen Stand beschreiben. Der Abschnitt bleibt als Warnung vor der Byte-vs-Zeichen-Falle bestehen, aber als geloester Punkt mit dem Hinweis, was die Regel jetzt ist (Einheit entscheidet der UTF-8-Flag des Strings; ein geflaggter String wird nach Zeichen geteilt und ueber seine UTF-8-Bytes gezeigt, ein ungeflaggter bleibt Byte-Strom). Gefunden bei der Hausstandard-Pruefung am 2026-10-21.
+
+Der Abschnitt The Unicode trap im Core-Skill beschrieb den Mehrbyte-Fehler noch als offenen Defekt. Er bleibt als Warnung vor der Byte-vs-Zeichen-Falle, beschreibt aber jetzt die geltende Regel: das UTF-8-Flag des Strings entscheidet die Einheit der Darstellung, ein geflaggter String wird nach Zeichen geteilt und ueber seine UTF-8-Bytes gezeigt, ein ungeflaggter bleibt Byte-Strom. Die Einheit wird pro Argument entschieden, ein Byte 0xff neben U+00E4 zeigt ff und c3a4. Ein join wuerde das ungeflaggte Argument in einen geflaggten heben und 0xff als U+00FF lesen. Die beiden Invarianten bleiben, ASCII unveraendert und Mehrbyte-Zeichen aus ihren UTF-8-Bytes, auch der Hinweis auf den Changes-Eintrag bei veraenderten zurueckgegebenen Bytes. Drei weitere veraltete Aussagen derselben Datei korrigiert: der POD von bin/ddc verweist nicht mehr auf p5-anyevent-itm, der Verhaltensvertrag hat seit t/01-render.t eine eigene Testdatei, eine exportierte Funktion bekommt einen func-Eintrag im POD beider Module. WIP-Commit 7993af8, reine Dokumentation, lib und t unberuehrt.
+
+Der Unicode-Abschnitt des Core-Skills beschreibt den Stand als geloesten Punkt mit der geltenden Regel und der Einheit pro Argument. WIP-Commit 7993af8 auf Branch karten-6-9-11. Bereit fuer den Release-Manager.
+
+2026-10-21 07:34 Abgeschlossen mit Commit e5418db: der Core-Skill beschreibt die Unicode-Regel (das UTF-8-Flag entscheidet die Einheit, pro Argument) als geltende Entscheidung statt als offenen Defekt, drei veraltete Aussagen sind korrigiert. Changes-Eintrag ergaenzt.
+
+Orchestrierung abgeschlossen. Finalisiert als Commit e5418db auf Branch karten-6-9-11. Der Unicode-Abschnitt beschreibt die Regel als geltende Entscheidung, mit der Einheit pro Argument und dem Beispiel eines Byte-Arguments neben einem Zeichenargument. Zwei weitere veraltete Aussagen derselben Datei wurden mitkorrigiert, der POD von bin/ddc verweist nicht mehr auf ein fremdes Repo und der Verhaltensvertrag hat eine eigene Testdatei.
