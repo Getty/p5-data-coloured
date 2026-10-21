@@ -1,0 +1,28 @@
+---
+claimed_at: 2026-10-21T07:36:07Z
+claimed_by: data-coloured-worker
+class: standard
+completed: 2026-10-21T07:33:10Z
+created: 2026-10-21T02:44:25Z
+id: 6
+priority: medium
+started: 2026-10-21T06:32:03Z
+status: done
+tags:
+- bug
+- core
+title: coloured rendert bei mehreren Argumenten nur das erste
+updated: 2026-10-21T07:36:07Z
+---
+
+Data::Coloured::coloured berechnet join der Argumente, zerlegt aber nur das erste Argument. Bei mehreren Argumenten geht der Rest verloren. Reproduktion: coloured('a','b') liefert nur 'a'. Gefunden bei der Unicode-Reparatur (Karte 1), dort absichtlich nicht angefasst, weil es das Verhalten des Aufrufers aendert. Entscheidung noetig: gewollt oder Bug.
+
+2026-10-21 06:36 Bug bestaetigt: coloured() joinet die Argumente in $data, splitet aber nur $_[0] - alles ab Argument 2 geht verloren. Fix-Rule (Maintainer): Einheit pro Argument - geflaggtes Argument als Zeichen (Hex aus UTF-8-Bytes), ungeflaggtes Argument als Byte-Strom; Teile in Argumentreihenfolge aneinander. Nicht joinen, weil der Join das UTF-8-Flag hebt und Byte 0xff zu U+00FF (c3bf) machen wuerde.
+
+2026-10-21 06:39 Fix umgesetzt in lib/Data/Coloured.pm: coloured() rendert jedes Argument einzeln und haengt die Teile in Argumentreihenfolge an. Die Einheit wird pro Argument entschieden - geflaggtes Argument als Zeichen (Hex aus den UTF-8-Bytes), ungeflaggtes Argument als Byte-Strom. Der join ist weg, weil er das UTF-8-Flag hebt und Byte 0xff zu U+00FF (c3bf) machen wuerde. Regressionstest in t/01-render.t, vor dem Fix 7 rote Subtests (u.a. both arguments are rendered: got a, expected ab), nach dem Fix prove -lr t/ und dzil test gruen mit 350 Tests. coloured(undef) liefert weiterhin das leere Ergebnis, es kommt jetzt nur noch eine Warnung (split) statt zwei - die zweite kam aus dem entfernten join. WIP-Commit 2e240c0 auf karten-6-9-11.
+
+2026-10-21 06:39 coloured() rendert jetzt alle Argumente statt nur das erste. Die Einheit wird pro Argument entschieden: geflaggtes Argument als Zeichen mit Hex aus den UTF-8-Bytes, ungeflaggtes Argument als Byte-Strom. Regressionstest in t/01-render.t (vor dem Fix rot, jetzt gruen), prove -lr t/ und dzil test laufen durch. WIP-Commit 2e240c0 auf karten-6-9-11, Aenderungen in lib/Data/Coloured.pm, t/01-render.t und Changes.
+
+2026-10-21 07:33 Abgeschlossen mit Commit 1b1c862 (Render every argument of a coloured call): coloured() rendert jedes Argument einzeln und haengt die Teile in Argumentreihenfolge an, die Einheit (Zeichen oder Byte-Strom) wird pro Argument entschieden, der Join ist weg. Regressionstests in t/01-render.t, Changes-Eintrag ergaenzt. prove -lr t/ (350 Tests) und dzil test (353 Tests) gruen.
+
+Orchestrierung abgeschlossen. Finalisiert als Commit 1b1c862 auf Branch karten-6-9-11. Unabhaengig gegengeprueft: der neue Test in t/01-render.t gegen den Stand vor dem Fix ergab 7 von 283 Subtests rot, nach dem Fix laufen alle 350 Tests gruen. Die Regel fuer gemischte Argumente steht jetzt auch im Core-Skill, das war Karte 11.
