@@ -1,0 +1,34 @@
+---
+claimed_at: 2026-10-21T07:36:34Z
+claimed_by: data-coloured-worker
+class: standard
+completed: 2026-10-21T07:34:03Z
+created: 2026-10-21T02:44:40Z
+id: 8
+priority: high
+started: 2026-10-21T07:03:34Z
+status: done
+tags:
+- build
+- release
+title: 'dist.ini: .claude-Verzeichnis wird in das Release-Tarball geliefert'
+updated: 2026-10-21T07:36:34Z
+---
+
+Das 0.004-Tarball enthaelt die komplette .claude-Struktur mit Agent-Definitionen, Regeln und Skills, ausserdem .karr, .worktreeinclude und CLAUDE.md. Das Geschwister-Dist p5-mcp-run schneidet dieselbe Dateimenge per PruneFiles-Sektion im dist.ini aus dem Tarball, weil sie ins Repository gehoeren und nicht ins Release. Data-Coloured hat diese Sektion nicht. Gefunden vom Release-Audit zu Karte 1.
+
+Before (dzil build, Tarball Data-Coloured-0.004.tar.gz, 76 Eintraege, 200166 Bytes unkomprimiert): .claude/ ist drin - 7 Dateien (settings.json, skilletor.json, .gitignore, rules/data-coloured-rules.md, agents/data-coloured-worker.md, agents/data-coloured-release-manager.md, skills/data-coloured-core/SKILL.md) = 18914 Bytes, plus .worktreeinclude = 259 Bytes. .karr ist NICHT drin (das erledigt der Bundle selbst: Dist::Zilla::PluginBundle::Author::GETTY Zeile 447, push @exclude, '.karr' unless $self->no_cpan). misc/agent-context/ ist drin: 37 Eintraege, 90508 Bytes. CLAUDE.md ist drin.
+
+Nachher (dzil build, 64 Eintraege, 181694 Bytes unkomprimiert, Tarball 58932 Bytes): diff der Listings zeigt NUR 12 entfernte Zeilen und keine hinzugefuegten. .claude/ am Top-Level: 0 Treffer. .worktreeinclude: 0. .karr: 0 (kein eigener Prune noetig, der Bundle erledigt das). CLAUDE.md: 1 Treffer, bleibt. misc/agent-context/: 37 Eintraege / 90508 Bytes, bleibt vollstaendig; dessen eigener .claude/-Teilbaum (34 Eintraege) ist unberuehrt - das Prune-Regex ^\.claude/ greift nur auf den Top-Level-Pfad. Prune-Treffer im Tarball-Diff: .claude/, .claude/.gitignore, .claude/settings.json, .claude/skilletor.json, .claude/rules, .claude/rules/data-coloured-rules.md, .claude/agents, .claude/agents/data-coloured-worker.md, .claude/agents/data-coloured-release-manager.md, .claude/skills/data-coloured-core, .claude/skills/data-coloured-core/SKILL.md, .worktreeinclude.
+
+Fertig: dist.ini hat jetzt eine [PruneFiles]-Sektion mit match = ^\.claude/ und match = ^\.worktreeinclude\$, mit kommentierter Begruendung (Geschwister-Stil aus p5-mcp-run): was rausfliegt und warum, warum CLAUDE.md bleibt, und ein Satz dazu, dass der Bundle den Agent-Kontext in misc/agent-context/ fuer die Build-Provenienz mitliefert (nicht installiert). Commit 8111862361e5e0bb9287df0dd4a178796b13fe1a (WIP: cut the agent files from the release tarball), nur dist.ini geaendert, kein Changes-Eintrag (Build-Konfiguration).
+
+Belegt am echten Tarball: vorher 76 Eintraege / 200166 Bytes unkomprimiert / 62770 Bytes gz, nachher 64 Eintraege / 181694 Bytes / 58932 Bytes gz. Diff der Listings: 12 Zeilen entfernt, 0 hinzugefuegt. Raus: .claude/ (7 Dateien, 18914 Bytes) und .worktreeinclude (259 Bytes). Drin: CLAUDE.md (1 Treffer), misc/agent-context/ (37 Eintraege, 90508 Bytes, inkl. eigener .claude/-Teilbaum mit 34 Eintraegen - unberuehrt). .karr: 0 Treffer, der Bundle schliesst es schon aus (Dist::Zilla::PluginBundle::Author::GETTY: push @exclude, '.karr' unless $self->no_cpan) - deshalb keine redundante Regel.
+
+Tests: dzil test PASS (6 Dateien, 353 Tests, alle ok) und prove -lr t/ PASS (4 Dateien, 350 Tests). Build-Artefakte nach dem Beweis entfernt, Tree ist clean.
+
+Hinweis: die generierte SUPPORT-Sektion im gebauten POD ist leer, weil .git in diesem Worktree eine Datei statt eines Verzeichnisses ist (Worktree-Artefakt, kein Distributions-Defekt) - nicht angefasst. Ausserdem: der karr-Push zum Board schlaegt in dieser Umgebung fehl (keine GitHub-Credentials), die lokalen Refs sind intakt.
+
+2026-10-21 07:33 Abgeschlossen mit Commit bf90622: dist.ini prueft das .claude-Verzeichnis und die Worktree-Markierung aus dem Release-Tarball, CLAUDE.md bleibt drin. Der gebaute Data-Coloured-0.004.tar.gz enthaelt kein .claude-Verzeichnis mehr, dzil build laeuft sauber durch. Changes-Eintrag ergaenzt.
+
+Orchestrierung abgeschlossen. Finalisiert als Commit bf90622 auf Branch karten-6-9-11. Am gebauten Tarball geprueft: 64 Eintraege, kein .claude, kein .worktreeinclude, kein .karr, CLAUDE.md drin, misc/agent-context mit 37 Eintraege weiterhin drin. Letzteres ist der Provenienz-Schnappschuss des Bundles, er bleibt drin und ist im Kommentar der dist.ini vermerkt.
