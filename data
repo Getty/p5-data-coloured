@@ -1,0 +1,26 @@
+---
+claimed_at: 2026-10-21T02:48:38Z
+claimed_by: board-drain
+class: standard
+completed: 2026-10-21T02:48:38Z
+created: 2026-10-20T22:07:10Z
+id: 3
+priority: high
+started: 2026-10-21T01:54:03Z
+status: done
+tags:
+- build
+- deps
+title: 'cpanfile: Term::ANSIColor als Laufzeitabhaengigkeit deklarieren'
+updated: 2026-10-21T02:48:38Z
+---
+
+Die cpanfile deklariert nur Test::More. Term::ANSIColor wird in lib/Data/Coloured.pm zur Laufzeit benoetigt und muss in den on runtime-Block. Test::More aus on test belassen.
+
+Ursache bestaetigt: lib/Data/Coloured.pm nutzt 'use Exporter import' und 'use Term::ANSIColor qw( colored )', lib/DDC.pm nutzt 'use Exporter import'. Beide sind Runtime-Depends, standen aber in keiner cpanfile. Hausstil der Geschwister (p5-beepack, p5-crypt-age) bestaetigt: Runtime-requires zuerst alphabetisch, dann on test.
+
+Fix umgesetzt: cpanfile hat jetzt Runtime-Block mit requires 'Exporter'; + requires 'Term::ANSIColor'; (alphabetisch), on test mit Test::More 0.96 bleibt. Nachweis am Artefakt: vorheriges META.json (Stand vor der Aenderung) hatte gar keinen runtime-Key, nach 'dzil build' steht im META.json sowohl im .build-Verzeichnis als auch im Tarball runtime.requires = { Exporter: 0, Term::ANSIColor: 0 }. prove -lr t/ und dzil test gruen (dzil test: 4 Dateien, 274 Tests, Result PASS). Build-Artefakte (Data-Coloured-0.004/, .tar.gz, .build/) wieder entfernt, Baum ist bis auf cpanfile sauber. Kein Changes-Eintrag geschrieben (Packaging, kein Verhaltenswechsel) - vorgeschlagener Bullet liegt im Bericht.
+
+cpanfile: Term::ANSIColor und Exporter als Runtime-Depends deklariert (alphabetisch, Runtime-Block zuerst), Test::More bleibt in on test. Nachweis am Artefakt: META.json hatte vorher keinen runtime-Key, jetzt runtime.requires = { Exporter: 0, Term::ANSIColor: 0 } (im Build-Dir und im Tarball). prove -lr t/ und dzil test gruen. Build-Artefakte aufgeraeumt, nur cpanfile geaendert, kein Changes-Eintrag (Packaging, kein Verhaltenswechsel).
+
+Commit 775e7bb 'Declare Term::ANSIColor and Exporter as runtime dependencies' schneidet cpanfile und Changes. Nachgeprueft: prove -lr t/ -> 2 Dateien, 271 Tests, PASS; dzil test -> 4 Dateien, 274 Tests, PASS (1 expected skip); dzil build -> META.json praereqs.runtime.requires = { Exporter: 0, Term::ANSIColor: 0 }, vorher ohne runtime-Key. Changes-Bullet unter {{NEXT}} ergaenzt (Wortlaut wie festgelegt, umgebrochen auf 78 Spalten). Build-Artefakte entfernt, Baum sauber, kein Push/Tag/Release.
