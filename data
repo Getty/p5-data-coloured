@@ -1,0 +1,32 @@
+---
+claimed_at: 2026-10-21T07:36:24Z
+claimed_by: data-coloured-worker
+class: standard
+completed: 2026-10-21T07:33:46Z
+created: 2026-10-21T02:44:33Z
+id: 7
+priority: medium
+started: 2026-10-21T06:51:59Z
+status: done
+tags:
+- docs
+- pod
+title: 'POD: doppelte SUPPORT-Abschnitte durch handgeschriebene Sektionen'
+updated: 2026-10-21T07:36:24Z
+---
+
+Der Bundle-Plugin generiert SUPPORT, CONTRIBUTING, AUTHOR und COPYRIGHT selbst. lib/Data/Coloured.pm, lib/DDC.pm und bin/ddc haben zusaetzlich eine handgeschriebene SUPPORT-Sektion, im gebauten Tarball erscheint der Abschnitt dadurch doppelt. Gefunden vom Release-Audit zu Karte 1.
+
+2026-10-21 06:54 Befund vor dem Fix: die Bundle-Sektion (Pod::Weaver::PluginBundle::Author::GETTY, @GETTY/Support) rendert im Worktree LEER. Ihre Template-Variablen: bugtracker_web (aus resources.bugtracker.web) und resources.x_IRC/x_IRC_user. Im Worktree fehlt .git/config (Datei, kein Verzeichnis), dadurch no_github=1 im Bundle -> statt GithubMeta wird nur [Repository] benutzt -> resources.bugtracker bleibt {} -> kein 'Issues'-Teil. x_IRC fehlt, weil dist.ini kein 'irc' setzt (Karte #8). Beides Bundle-/dist.ini-seitig, nicht durch diese Karte fixbar.
+
+2026-10-21 06:58 Drift gemeldet (Bundle/dist.ini-seitig, hier NICHT geaendert): (1) Die Bundle-Sektion @GETTY/Support (Pod::Weaver::PluginBundle::Author::GETTY 0.326) erzeugt nur die Abschnitte 'Issues' (aus resources.bugtracker.web) und 'IRC' (aus resources.x_IRC/x_IRC_user). Einen 'Repository'-Absatz erzeugt sie nicht - die handgeschriebene Sektion in lib/Data/Coloured.pm und lib/DDC.pm hatte ihn (http://github.com/Getty/p5-data-coloured). Die Repository-URL steht weiterhin in META.json resources.repository, ist aber im erzeugten POD nicht mehr als Absatz. (2) Ohne 'irc'/'irc_server'/'irc_user' in dist.ini entfaellt der IRC-Absatz komplett - die IRC-Information (#vonbienenstock auf irc.freenode.net) geht im erzeugten POD verloren. Beides liegt in dist.ini (Karte #8) bzw. im Bundle (fremdes Projekt) und ist hier nicht fixbar. (3) Nebenbefund: im Worktree rendert die Bundle-Sektion LEER, weil .git/config dort keine Datei ist -> Bundle erkennt kein GitHub-Remote -> no_github=1 -> resources.bugtracker bleibt {} -> kein 'Issues'-Absatz. Der podchecker-Warnhinweis 'empty section in previous paragraph' (Zeile 209 vorher, 194 nachher) bestand also VOR der Aenderung und wird durch diese Karte nicht verursacht. Mit echtem GitHub-Remote (nachgeprueft in einem separaten Probe-Repo) liefert die Bundle-Sektion: '=head2 Issues / Please report bugs and feature requests on GitHub at L<https://github.com/Getty/p5-data-coloured/issues>' und mit irc in dist.ini zusaetzlich den IRC-Absatz.
+
+2026-10-21 06:59 Fertig. Die handgeschriebene SUPPORT-Sektion aus lib/Data/Coloured.pm, lib/DDC.pm und bin/ddc entfernt, sonst nichts angefasst. Kein Changes-Eintrag. Belege am Tarball: vorher 2 SUPPORT-Abschnitte je Datei, nachher genau 1. Tests: prove -lr t/ PASS (350 Tests), dzil test PASS (353 Tests). WIP-Commit b62bb06 auf Branch karten-6-9-11. Baum sauber, Build-Artefakte entfernt. DRIFT gemeldet: die Bundle-Sektion erzeugt nur Issues und IRC, keinen Repository-Absatz, und ohne irc in dist.ini faellt der IRC-Absatz weg. Details als Notiz auf der Karte.
+
+Orchestrierung: WIP-Commit b62bb06 geprueft, nur die SUPPORT-Sektionen entfernt, gebautes POD zeigt SUPPORT jetzt genau einmal je Datei. Offen fuer den Maintainer: die Bundle-Sektion erzeugt nur Issues und IRC, ohne irc-Eintrag in der dist.ini faellt der IRC-Absatz weg, das Geschwister-Dist macht es genauso.
+
+Entscheidung der Orchestrierung: der IRC-Kanal geht nicht verloren. Die Bundle-Sektion erzeugt nur Issues und IRC, und ohne irc-Optionen in der dist.ini faellt der IRC-Absatz weg. Die Optionen irc vonbienenstock, irc_server irc.freenode.net und irc_user Getty sind Hausstandard in den dist.ini der anderen Getty-Dists und stehen jetzt in der dist.ini. Im gebauten POD lautet der generierte Abschnitt Join vonbienenstock auf irc.freenode.net oder message Getty directly. Der Hinweis auf Pull Requests ist durch den generierten CONTRIBUTING-Abschnitt abgedeckt. WIP-Commit e7dccc6, dzil test mit 353 Tests PASS.
+
+2026-10-21 07:33 Abgeschlossen mit Commit af45a41: die handgeschriebenen SUPPORT-Abschnitte in lib/Data/Coloured.pm, lib/DDC.pm und bin/ddc sind weg, das Bundle erzeugt den Abschnitt jetzt einmal, die IRC-Optionen in dist.ini halten den Kanal im erzeugten Abschnitt. Der Changes-Eintrag zum Thema SUPPORT wurde ersetzt statt verdoppelt. prove -lr t/ (350 Tests) und dzil test (353 Tests) gruen.
+
+Orchestrierung abgeschlossen. Finalisiert als Commit af45a41 auf Branch karten-6-9-11. Die irc-Optionen in der dist.ini halten den Kanal in der erzeugten Sektion, im gebauten POD steht der IRC-Abschnitt mit vonbienenstock auf irc.freenode.net. Die Issues-Sektion fehlt nur in einem Build aus einem Worktree, weil das Bundle dort keine GitHub-Remote findet.
