@@ -127,4 +127,32 @@ for my $option ('--help', '-h') {
   like($out, qr/\e\[91m\[LF\]\e\[0m/, 'the line feed is in bright red');
 }
 
+# A file name is a file name, not a Perl open mode: a trailing space, a
+# leading "<" or a trailing "|" belong to the name. The two-argument open of
+# the magic diamond reads them as mode and command.
+{
+  my $dir = tempdir(CLEANUP => 1);
+  for my $name ('data ', '<data', 'echo pwned|') {
+    my $file = File::Spec->catfile($dir, $name);
+    open my $fh, '>', $file or die "cannot write $file: $!";
+    print $fh "x\n";
+    close $fh;
+
+    my ($status, $out, $err) = run_ddc($file);
+    is($status, 0, "the file '$name' exits with 0");
+    like($out, qr/\e\[93mx\e\[0m/, "the file '$name' is read under its own name");
+    is($err, '', "the file '$name' writes nothing to STDERR");
+  }
+}
+
+# A directory is not data: error on STDERR, exit 1.
+{
+  my $dir = tempdir(CLEANUP => 1);
+  my ($status, $out, $err) = run_ddc($dir);
+  is($status, 1, 'a directory exits with 1');
+  is($out, '', 'a directory writes nothing to STDOUT');
+  like($err, qr/\Q$dir\E.*directory/i, 'a directory is reported on STDERR');
+  is(has_backtrace($err), 0, 'the error carries no Perl backtrace');
+}
+
 done_testing;

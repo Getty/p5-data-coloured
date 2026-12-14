@@ -1,6 +1,10 @@
 Revision history for Data-Coloured
 
 {{$NEXT}}
+  - The ddc script opens every file under its exact name, so a name with a
+    trailing space or a trailing | is no longer read as an open mode or a
+    command. A directory is reported with exit code 1 instead of being
+    ignored.
   - An undefined argument of coloured renders as nothing instead of raising an
     "uninitialized" warning.
   - Perl 5.14 is declared as the minimum, with Term::ANSIColor 3.00 for the

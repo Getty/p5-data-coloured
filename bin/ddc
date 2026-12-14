@@ -63,11 +63,15 @@ if ($help) {
   exit 0;
 }
 
-# Every file has to be there and has to be readable.
+# Every file has to be there, has to be readable and has to be a file.
 for my $file (@files) {
   next if $file eq '-';
   if (not -e $file) {
     print STDERR 'ddc: '.$file.': No such file or directory'."\n";
+    exit 1;
+  }
+  if (-d $file) {
+    print STDERR 'ddc: '.$file.': Is a directory'."\n";
     exit 1;
   }
   if (not -r $file) {
@@ -105,13 +109,25 @@ sub stdin_is_the_script {
   return 0;
 }
 
-# The magic filehandle reads the files of @ARGV, so @ARGV has to hold the
-# file names alone.
-@ARGV = @files;
-
-while (<>) {
-  pc($_);
-  print "\n" if eof;
+# Every file is opened on its own with the three-argument open, so a file
+# name is never read as an open mode or as a command, as the magic diamond
+# does. Without a file, standard input is read.
+for my $file (@files ? @files : '-') {
+  my $handle;
+  if ($file eq '-') {
+    $handle = \*STDIN;
+  }
+  elsif (not open $handle, '<', $file) {
+    print STDERR 'ddc: '.$file.': '.$!."\n";
+    exit 1;
+  }
+  my $seen = 0;
+  while (<$handle>) {
+    pc($_);
+    $seen = 1;
+  }
+  print "\n" if $seen;
+  close $handle unless $file eq '-';
 }
 
 =head1 SYNOPSIS
@@ -149,8 +165,8 @@ asked for.
 =head1 EXIT STATUS
 
   0  the dump was printed
-  1  the data could not be read, the file is missing or not readable or
-     standard input is closed
+  1  the data could not be read, the file is missing, not readable or a
+     directory, or standard input is closed
   2  the command line was wrong, the option is unknown
 
 =cut
