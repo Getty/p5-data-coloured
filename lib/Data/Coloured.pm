@@ -59,7 +59,26 @@ our @binary_delimiter = qw( < > );
 sub poloured {
   print coloured(@_);
 }
+
+=func poloured
+
+    poloured($data);
+
+Prints the data rendered as coloured text to the selected output handle
+(STDOUT by default). Same rendering as L</coloured>, but printed instead of
+returned. Returns the result of C<print>. This module exports it by default.
+
+=cut
+
 sub pc { poloured(@_) }
+
+=func pc
+
+    pc($data);
+
+Short alias for L</poloured>. This module exports it only on request.
+
+=cut
 
 sub coloured {
   my $output = "";
@@ -87,7 +106,27 @@ sub coloured {
   }
   return $output;
 }
+
+=func coloured
+
+    my $coloured = coloured($data);
+    my $coloured = coloured($data, $more);
+
+Returns the data rendered as coloured text. Every argument is rendered on its
+own and the parts are returned in the order the arguments were given. An
+undefined argument renders as nothing. This module exports it by default.
+
+=cut
+
 sub c { coloured(@_) }
+
+=func c
+
+    my $coloured = c($data);
+
+Short alias for L</coloured>. This module exports it only on request.
+
+=cut
 
 # The hex representation of a character of a string that carries the UTF-8
 # flag. The character is encoded to its UTF-8 bytes first, so a multi-byte
@@ -102,19 +141,22 @@ sub _utf8_hex {
 
 1;
 
+=synopsis
 
-=head1 SYNOPSIS
+  use Data::Coloured;                # coloured and poloured
+  use Data::Coloured qw( c pc );     # the short aliases on request
 
-  use DDC;
+  my $text = coloured("Hi\x00\xff\n");  # "Hi[NUL]<ff>[LF]", coloured
+  poloured("Hi\x00\xff\n");              # prints the same
 
-  my $coloured = coloured($data);
-  my $coloured = c($data);
-  poloured($data); # print coloured
-  pc($data);       # same
+  my $short = c($data);              # same as coloured
+  pc($data);                         # same as poloured
 
-  use Data::Coloured; # no auto export of pc and c
+  use DDC;                           # all four functions at once
 
-=head1 DESCRIPTION
+=cut
+
+=description
 
 This module is made for visualizing in coloured and printable form random bytes
 of a data stream or any other source. It was specifically made for debugging
@@ -128,18 +170,19 @@ This module does the following with the data for return or print:
 
 The ASCII control characters are described on L<Wikipedia|http://en.wikipedia.org/wiki/ASCII#ASCII_control_code_chart>.
 Those get replaced with their name listed in "Abbreviation" on the Wikipedia
-page, surrounded by square brackets (exception is here B<HT> which is shown as
-B<TAB>). The ANSI colour is B<bright_red>
+page, surrounded by square brackets (the exception is code 9, named B<HT> on the Wikipedia
+page, which is shown as B<TAB>). The ANSI colour is B<bright_red>
 
 =item Printable characters
 
-The prinatable characters (from space to ~) are just taken as is, and put in
+The printable characters (from space to ~) are just taken as is, and put in
 the colour B<bright_yellow>.
 
 =item Binary characters / extended ASCII
 
-All non printable characters, so those above 127, are converted into their hex
-value and surrounded by angle brackets.
+Everything else, so all characters above 127 and everything the other two
+classes do not cover, is converted into their hex
+value and surrounded by angle brackets, in the colour B<bright_cyan>.
 
 Every argument is read on its own: an argument that carries the UTF-8 flag
 is read as characters, an argument without the flag is read as bytes. A
@@ -152,29 +195,24 @@ of them.
 
 =back
 
-=func coloured
+=cut
 
-    my $coloured = coloured($data);
+=seealso
 
-Returns the data rendered as coloured text. Every argument is rendered on its
-own and the parts are returned in the order the arguments were given. An
-undefined argument renders as nothing.
+=over
 
-=func poloured
+=item L<DDC>
 
-    poloured($data);
+The alias module that exports all four functions.
 
-Prints the data rendered as coloured text. Same rendering as L</coloured>, but
-to STDOUT instead of returning it.
+=item L<ddc>
 
-=func pc
+The command line script, a coloured dump of files and standard input.
 
-    pc($data);
+=item L<Term::ANSIColor>
 
-Short alias for L</poloured>. This module exports it only on request.
+Does the colouring.
 
-=func c
+=back
 
-    my $coloured = c($data);
-
-Short alias for L</coloured>. This module exports it only on request.
+=cut

@@ -130,37 +130,44 @@ for my $file (@files ? @files : '-') {
   close $handle unless $file eq '-';
 }
 
-=head1 SYNOPSIS
+=synopsis
 
   ddc [OPTION]... [FILE]...
 
-  ddc somefile
-  ddc < stream
+  ddc somefile                 # a coloured dump of a file
+  ddc one two                  # several files, one after the other
+  cat stream.bin | ddc         # a coloured dump of a stream
+  ddc -                        # the same, standard input explicitly
 
-=head1 DESCRIPTION
+=cut
+
+=description
 
 Print a coloured dump of FILE. Without FILE, or when FILE is -, the data is
-read from standard input.
+read from standard input. The files are read in the order they are given,
+every file that holds data is followed by a line feed.
 
 Control characters are shown by name in square brackets, printable characters
-as they are, everything else as hex in angle brackets.
-
-=head1 OPTIONS
-
-=over
-
-=item -h, --help
-
-Show the usage and exit. The option is accepted in any position, also behind
-a file name, and the script reads nothing when it is given.
-
-=back
+as they are, everything else as hex in angle brackets. The colours are the
+ones of L<Data::Coloured>. The data is read line by line, so a line feed is
+shown as C<[LF]> before the line break the script adds after the data.
 
 An argument that starts with a dash is an option, every other argument is a
 file name. The option -- ends the options, every argument behind it is a
-file name. A single dash means standard input. The files are read in the
-order they are given. An unknown option is an error, also when the help is
-asked for.
+file name. A single dash means standard input. A file name is taken as it is,
+it is never read as an open mode or as a command. An unknown option is an
+error, also when the help is asked for.
+
+=cut
+
+=head1 OPTIONS
+
+=opt -h, --help
+
+Show the usage and exit with 0. The option is accepted in any position, also
+behind a file name, and the script reads nothing when it is given.
+
+=cut
 
 =head1 EXIT STATUS
 
@@ -168,5 +175,23 @@ asked for.
   1  the data could not be read, the file is missing, not readable or a
      directory, or standard input is closed
   2  the command line was wrong, the option is unknown
+
+Errors are reported on STDERR as C<ddc: ...>, the dump goes to STDOUT.
+
+=cut
+
+=seealso
+
+=over
+
+=item L<Data::Coloured>
+
+The module that does the rendering.
+
+=item L<DDC>
+
+The alias module the script loads.
+
+=back
 
 =cut

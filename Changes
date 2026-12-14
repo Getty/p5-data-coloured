@@ -1,6 +1,9 @@
 Revision history for Data-Coloured
 
 {{$NEXT}}
+  - The documentation of Data::Coloured, DDC and ddc is complete: synopsis,
+    description, every function and option next to its code, exit status and
+    see also.
   - The ddc script opens every file under its exact name, so a name with a
     trailing space or a trailing | is no longer read as an open mode or a
     command. A directory is reported with exit code 1 instead of being
