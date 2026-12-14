@@ -68,6 +68,8 @@ sub coloured {
   # joined: a join lifts an argument without the UTF-8 flag into a string
   # with the flag and would read its bytes as characters.
   for my $data (@_) {
+    # An undefined argument has nothing to show.
+    next unless defined $data;
     # The flag decides the unit of the rendering. A string that carries the
     # UTF-8 flag is read as characters, a string without it as bytes.
     my $is_utf8 = utf8::is_utf8($data) ? 1 : 0;
@@ -155,7 +157,8 @@ of them.
     my $coloured = coloured($data);
 
 Returns the data rendered as coloured text. Every argument is rendered on its
-own and the parts are returned in the order the arguments were given.
+own and the parts are returned in the order the arguments were given. An
+undefined argument renders as nothing.
 
 =func poloured
 

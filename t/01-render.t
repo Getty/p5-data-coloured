@@ -157,4 +157,16 @@ for my $byte (0..127) {
   isnt(coloured("\xff",$aumlaut), coloured("\xff".$aumlaut), 'the arguments are not joined into a single string');
 }
 
+# An undefined argument renders as nothing and raises no warning, so a caller
+# that passes a missing value does not drown in "uninitialized" messages.
+{
+  my @warnings;
+  local $SIG{__WARN__} = sub { push @warnings, @_ };
+
+  is(coloured(undef), '', 'an undefined argument renders as nothing');
+  is(strip_ansi(coloured('a',undef,'b')), 'ab', 'an undefined argument between two others is skipped');
+  is(coloured(), '', 'no argument renders as nothing');
+  is_deeply(\@warnings, [], 'an undefined argument raises no warning');
+}
+
 done_testing;

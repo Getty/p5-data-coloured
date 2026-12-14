@@ -1,6 +1,8 @@
 Revision history for Data-Coloured
 
 {{$NEXT}}
+  - An undefined argument of coloured renders as nothing instead of raising an
+    "uninitialized" warning.
   - Perl 5.14 is declared as the minimum, with Term::ANSIColor 3.00 for the
     bright colours. Perl 5.12 failed to load the module before.
   - The support channel is now #perl on irc.perl.org.
