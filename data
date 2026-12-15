@@ -1,0 +1,19 @@
+---
+class: standard
+completed: 2026-12-15T01:31:25Z
+created: 2026-12-15T01:25:40Z
+id: 13
+priority: high
+started: 2026-12-15T01:26:53Z
+status: done
+tags:
+- release
+title: Raise the version to 0.100 for the release
+updated: 2026-12-15T01:31:25Z
+---
+
+The next release goes out as 0.100 instead of 0.004: every $VERSION in lib/ and bin/ and anything else that states the version. Done: all version strings say 0.100, the test suite and dzil test --release are green.
+
+2026-12-15 01:27 Commit 6ff1b65 on branch v0100: all three $VERSION 0.100; prove -lr t/ 367 tests ok, dzil build -> Data-Coloured-0.100, dzil test --release ok (372 tests). Also found: CLAUDE.md and .claude agent/rules text still say next release is 0.004.
+
+Commit 6ff1b65 on v0100
