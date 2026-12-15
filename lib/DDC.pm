@@ -6,7 +6,7 @@ use warnings;
 use Data::Coloured qw( pc c coloured poloured );
 use Exporter 'import';
 
-our $VERSION = '0.004';
+our $VERSION = '0.100';
 
 our @EXPORT = qw( pc c coloured poloured );
 
