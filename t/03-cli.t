@@ -103,7 +103,12 @@ for my $option ('--help', '-h') {
 }
 
 # A closed standard input is an error on STDERR and not the raw Perl error.
-{
+SKIP: {
+  # On Windows exec is a spawn: the child inherits the real OS handle and
+  # sees an open, empty standard input instead of a closed one.
+  skip 'a closed standard input cannot be built with exec on Windows', 5
+    if $^O eq 'MSWin32';
+
   my ($status, $out, $err) = run_ddc_with_closed_stdin();
   isnt($status, 0, 'a closed standard input exits with a code that is not 0');
   is($out, '', 'a closed standard input writes nothing to STDOUT');
@@ -130,7 +135,12 @@ for my $option ('--help', '-h') {
 # A file name is a file name, not a Perl open mode: a trailing space, a
 # leading "<" or a trailing "|" belong to the name. The two-argument open of
 # the magic diamond reads them as mode and command.
-{
+SKIP: {
+  # A trailing space, "<" and "|" are not valid in Windows file names, the
+  # files cannot even be created there.
+  skip 'the file names cannot be created on Windows', 9
+    if $^O eq 'MSWin32';
+
   my $dir = tempdir(CLEANUP => 1);
   for my $name ('data ', '<data', 'echo pwned|') {
     my $file = File::Spec->catfile($dir, $name);

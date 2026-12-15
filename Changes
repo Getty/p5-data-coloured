@@ -1,6 +1,8 @@
 Revision history for Data-Coloured
 
 {{$NEXT}}
+  - Tests skip the closed-standard-input case and the odd file names on
+    Windows, which cannot create or build them.
   - A multi-byte UTF-8 character is now rendered from its UTF-8 bytes instead
     of its code point, so "ä" shows up as <c3a4> and not as <e4>. The UTF-8
     flag of an argument decides the unit: a string with the flag is read as
