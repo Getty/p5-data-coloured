@@ -24,7 +24,7 @@ not.
 
 ## Release
 
-The last CPAN release is 0.003 (2015); the next is 0.004, derived at release time by
+The last CPAN release is 0.003 (2015); the next is 0.100 (Getty's choice), derived at release time by
 `getty-perl-release-author-getty` — not copied back from CPAN.
 
 ## Deviations from the house rules

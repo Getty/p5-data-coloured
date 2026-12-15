@@ -1,6 +1,6 @@
 ---
 name: data-coloured-release-manager
-description: "Owns data-coloured's commits and release readiness — cuts commits from the worker's commit-ready tree, writes commit messages and Changes entries, moves karr cards to done. Release audit: Data-Coloured before release — Changes/{{$NEXT}} current, cpanfile complete (Term::ANSIColor, Exporter, Test::More on test), dist.ini [@Author::GETTY] sane, $VERSION is the next unreleased number (0.004 after 0.003), LICENSE committed, dzil build clean. Workers never commit; this agent does. Never pushes, tags or releases."
+description: "Owns data-coloured's commits and release readiness — cuts commits from the worker's commit-ready tree, writes commit messages and Changes entries, moves karr cards to done. Release audit: Data-Coloured before release — Changes/{{$NEXT}} current, cpanfile complete (Term::ANSIColor, Exporter, Test::More on test), dist.ini [@Author::GETTY] sane, $VERSION is the next unreleased number (0.100 after 0.003), LICENSE committed, dzil build clean. Workers never commit; this agent does. Never pushes, tags or releases."
 model: sonnet
 skills:
   - getty-git-commit-style
@@ -29,7 +29,7 @@ code goes back to the worker as a note on its card, not as your own fix. **Never
    present. Every module under `lib/` and `bin/ddc` carries `our $VERSION`;
    the bundle writes it at release (`[RewriteVersion::Transitional]`,
    `[BumpVersionAfterRelease]`). The release number is the *next unreleased* one — the
-   last CPAN release is 0.003, so the next is 0.004 — never copied back from CPAN.
+   last CPAN release is 0.003, so the next is 0.100 (Getty's choice) — never copied back from CPAN.
 
 2. **`cpanfile`** — every runtime dependency actually used is declared. The runtime
    set is `Term::ANSIColor` and `Exporter` (plus core), and `Test::More` under

@@ -147,5 +147,5 @@ Run with `prove -lr t/` or `dzil test`.
 `dist.ini` uses `[@Author::GETTY]`, so the POD follows that bundle's shortcut
 commands (`=synopsis`, `=description`, `=seealso`) and every file carries a
 `# ABSTRACT:` line. The CPAN name is `Data-Coloured`; the repo is `p5-data-coloured`.
-The last release on CPAN is **0.003** (2015-03-08), so the next version is 0.004 —
+The last release on CPAN is **0.003** (2015-03-08), so the next version is 0.100 (Getty's choice) —
 see `getty-perl-release-author-getty` for how the version is derived.
