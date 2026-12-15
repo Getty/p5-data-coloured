@@ -1,0 +1,20 @@
+---
+claimed_at: 2026-12-15T01:58:25Z
+claimed_by: win
+class: standard
+completed: 2026-12-15T08:53:34Z
+created: 2026-12-15T01:56:13Z
+id: 14
+priority: high
+started: 2026-12-15T01:57:17Z
+status: done
+tags:
+- tests
+- windows
+title: 't/03-cli.t fails on Windows: open-mode file names and the closed-stdin case'
+updated: 2026-12-15T08:53:34Z
+---
+
+Smoke on Windows (Strawberry 5.14 and 5.42): t/03-cli.t dies at line 137, "cannot write <data: Invalid argument" -- the loop at line 135 creates files named "data ", "<data" and "echo pwned|", which are not valid file names on Windows (EINVAL). The closed-stdin block (lines 105-113, helper run_ddc_with_closed_stdin at 49-58) cannot work there either: exec is a spawn on Windows and the child inherits the real OS handle, so ddc sees an open empty stdin and exits 0. Skip the closed-stdin block on MSWin32 and leave out the names Windows cannot create; then check the rest of the file for further Windows assumptions. No change to bin/ or lib/ expected.
+
+2026-12-15 01:58 Commit e045689 on branch worktree-win: skips on MSWin32; no lib/bin change. Also found: nothing.
