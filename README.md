@@ -97,11 +97,33 @@ use Data::Coloured qw( pc );
 pc("Hi\x00\xff\n");
 ```
 
-## Installation
+### ddc
+
+The `ddc` script prints a coloured dump of files or of standard input. It
+exits with 0 on success, 1 when the data cannot be read (missing file,
+directory, closed standard input) and 2 for a wrong command line;
+`ddc --help` shows the usage.
 
 ```bash
-cpanm Data-Coloured
+ddc file.bin
+cat stream.bin | ddc
 ```
+
+## Installation
+
+Needs Perl 5.14 or newer and Term::ANSIColor 3.00.
+
+```bash
+cpanm Data::Coloured
+```
+
+## Documentation
+
+The full documentation is the POD of the modules and the script:
+[Data::Coloured](https://metacpan.org/pod/Data::Coloured),
+[DDC](https://metacpan.org/pod/DDC) and
+[ddc](https://metacpan.org/pod/ddc), or `perldoc Data::Coloured` and `perldoc ddc`
+once installed.
 
 ## Author
 
